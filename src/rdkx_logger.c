@@ -165,8 +165,8 @@ int xlog_init_int(xlog_module_id_t id, const char *filename, uint32_t file_size_
           XLOGD_WARN("module <%s> value string is NULL", module);
           continue;
        }
-       xlog_module_id_t id = xlog_module_to_id(module);
-       if(((uint32_t)id) >= XLOG_MODULE_QTY_MAX) {
+       xlog_module_id_t module_id = xlog_module_to_id(module);
+       if(((uint32_t)module_id) >= XLOG_MODULE_QTY_MAX) {
           XLOGD_WARN("module <%s> not found", module);
           continue;
        }
@@ -176,7 +176,7 @@ int xlog_init_int(xlog_module_id_t id, const char *filename, uint32_t file_size_
           continue;
        }
 
-       g_xlog_modules[id] = level;
+       g_xlog_modules[module_id] = level;
        XLOGD_INFO("module <%s> level <%s>", module, level_str);
    }
 
@@ -205,9 +205,12 @@ json_t *xlog_config_load(xlog_module_id_t id) {
    // Get production flag
    rdk_version_info_t info;
    memset(&info, 0, sizeof(info));
-   info.production_build = true;
-   rdk_version_parse_version(&info);
-   bool is_production = info.production_build;
+
+   bool is_production = true;
+
+   if(0 == rdk_version_parse_version(&info)) {
+      is_production = info.production_build;
+   }
    rdk_version_object_free(&info);
    #else
    bool is_production = false;
